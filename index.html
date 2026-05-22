@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企业年会抽奖系统</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 左侧菜单栏 -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h1><i class="fa-solid fa-gift"></i> 年会抽奖</h1>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-page="lottery" onclick="showPage('lottery')">
+                    <span class="nav-icon"><i class="fa-solid fa-dice"></i></span>
+                    <span class="nav-text">抽奖大厅</span>
+                </button>
+                <button class="nav-item" data-page="employees" onclick="showPage('employees')">
+                    <span class="nav-icon"><i class="fa-solid fa-users"></i></span>
+                    <span class="nav-text">人员管理</span>
+                </button>
+                <button class="nav-item" data-page="rounds" onclick="showPage('rounds')">
+                    <span class="nav-icon"><i class="fa-solid fa-bullseye"></i></span>
+                    <span class="nav-text">抽奖管理</span>
+                </button>
+                <button class="nav-item" data-page="prizes" onclick="showPage('prizes')">
+                    <span class="nav-icon"><i class="fa-solid fa-gift"></i></span>
+                    <span class="nav-text">奖品管理</span>
+                </button>
+                <button class="nav-item" data-page="winners" onclick="showPage('winners')">
+                    <span class="nav-icon"><i class="fa-solid fa-trophy"></i></span>
+                    <span class="nav-text">中奖记录</span>
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="btn-mobile-toggle" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+            </div>
+        </aside>
+
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <!-- 抽奖大厅页面 -->
+            <div id="page-lottery" class="page active">
+                <div class="lottery-stage">
+                    <div class="lottery-header">
+                        <div class="lottery-header-left">
+                            <span class="stat-total-label">总参与人数：</span>
+                            <span class="stat-total-value" id="stat-total">0</span>
+                        </div>
+                        <h2 class="lottery-title" id="lottery-title">幸运大抽奖</h2>
+                        <div class="btn-fullscreen" onclick="toggleFullscreen()" title="全屏切换">
+                            <i class="fa-solid fa-expand"></i>
+                            <span>全屏</span>
+                        </div>
+                    </div>
+
+                    <!-- 轮次名称 -->
+                    <div class="round-name-display" id="current-round-name-display">
+                        <h3 id="current-round-name">请先在抽奖管理中设置轮次</h3>
+                        <span class="round-draw-count-hint" id="round-draw-count-hint"></span>
+                    </div>
+
+                    <!-- 奖品展示区域 -->
+                    <div class="prize-showcase" id="prize-showcase">
+                        <div class="prize-showcase-image" id="prize-showcase-image">
+                            <i class="fa-solid fa-gift"></i>
+                        </div>
+                        <div class="prize-showcase-name" id="prize-showcase-name">等待抽奖...</div>
+                        <div class="prize-showcase-value" id="prize-showcase-value"></div>
+                    </div>
+
+                    <!-- 名称轮播区域 -->
+                    <div id="lottery-display" class="lottery-display waiting">
+                        <div class="employee-display">
+                            <div class="employee-avatar"><i class="fa-solid fa-user"></i></div>
+                            <div class="employee-name">等待抽奖...</div>
+                        </div>
+                    </div>
+
+                    <!-- 抽奖控制 -->
+                    <div class="lottery-controls">
+                        <button id="btn-lottery" class="btn-lottery btn-start" onclick="toggleLottery()">
+                            <i class="fa-solid fa-play"></i> 开始抽奖
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 人员管理页面 -->
+            <div id="page-employees" class="page">
+                <div class="page-header">
+                    <h2><i class="fa-solid fa-users"></i> 人员管理</h2>
+                    <div>
+                        <button class="btn btn-secondary" onclick="addSampleEmployees()"><i class="fa-solid fa-user-plus"></i> 添加示例人员</button>
+                        <button class="btn btn-primary" onclick="showModal('import-modal')"><i class="fa-solid fa-upload"></i> 批量导入</button>
+                        <button class="btn btn-success" onclick="showModal('add-employee-modal')"><i class="fa-solid fa-plus"></i> 添加人员</button>
+                        <button class="btn btn-primary" onclick="exportEmployees()"><i class="fa-solid fa-download"></i> 导出名单</button>
+                        <button class="btn btn-danger" id="btn-batch-delete" onclick="batchDeleteEmployees()" style="display:none;"><i class="fa-solid fa-trash-can"></i> 批量删除 (<span id="selected-count">0</span>)</button>
+                    </div>
+                </div>
+                <table id="employees-table">
+                    <thead>
+                        <tr>
+                            <th style="width:40px;text-align:center;"><input type="checkbox" id="select-all-employees"></th>
+                            <th style="width:80px;text-align:center;">头像</th>
+                            <th>姓名</th>
+                            <th>手机号</th>
+                            <th>部门</th>
+                            <th>职位</th>
+                            <th>抽奖状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="employees-tbody"></tbody>
+                </table>
+            </div>
+
+            <!-- 抽奖管理页面 -->
+            <div id="page-rounds" class="page">
+                <div class="page-header">
+                    <h2><i class="fa-solid fa-bullseye"></i> 抽奖管理</h2>
+                    <button class="btn btn-primary" onclick="showModal('add-round-modal')"><i class="fa-solid fa-plus"></i> 添加轮次</button>
+                </div>
+                <div class="rounds-container" id="rounds-container"></div>
+            </div>
+
+            <!-- 奖品管理页面 -->
+            <div id="page-prizes" class="page">
+                <div class="page-header">
+                    <h2><i class="fa-solid fa-gift"></i> 奖品管理</h2>
+                    <button class="btn btn-primary" onclick="showModal('add-prize-modal')"><i class="fa-solid fa-plus"></i> 添加奖品</button>
+                </div>
+                <div class="prize-list" id="prize-list"></div>
+            </div>
+
+            <!-- 中奖记录页面 -->
+            <div id="page-winners" class="page">
+                <div class="page-header">
+                    <h2><i class="fa-solid fa-trophy"></i> 中奖记录</h2>
+                    <div>
+                        <button class="btn btn-primary" onclick="exportWinners()"><i class="fa-solid fa-download"></i> 导出中奖名单</button>
+                        <button class="btn btn-danger" onclick="clearAllWinners()"><i class="fa-solid fa-trash-can"></i> 清除中奖记录</button>
+                    </div>
+                </div>
+                <div id="winners-list"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 弹窗：导入员工 -->
+    <div id="import-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-upload"></i> 批量导入员工</h3>
+                <span class="close-btn" onclick="closeModal('import-modal')">×</span>
+            </div>
+            <div class="form-group">
+                <label>下载模板</label>
+                <button class="btn btn-primary" onclick="downloadTemplate()"><i class="fa-solid fa-file-excel"></i> 下载Excel模板</button>
+            </div>
+            <div class="form-group">
+                <label>上传文件</label>
+                <input type="file" id="file-input" accept=".xlsx,.xls,.csv" onchange="handleFileUpload(event)">
+            </div>
+            <p style="color: #718096; font-size: 12px; margin-top: 10px;">
+                支持 .xlsx、.xls、.csv 格式，请确保文件包含：姓名、手机号、部门、职位、抽奖状态 字段
+            </p>
+        </div>
+    </div>
+
+    <!-- 弹窗：添加/编辑员工 -->
+    <div id="add-employee-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="employee-modal-title"><i class="fa-solid fa-plus"></i> 添加人员</h3>
+                <span class="close-btn" onclick="closeModal('add-employee-modal')">×</span>
+            </div>
+            <div class="form-group" style="display:flex;flex-direction:column;align-items:center;">
+                <label style="align-self:flex-start;margin-bottom:6px;">头像</label>
+                <div id="emp-avatar-preview" class="avatar-upload-preview" onclick="document.getElementById('emp-avatar-input').click()">
+                    <i class="fa-solid fa-camera"></i>
+                    <span>点击上传</span>
+                </div>
+                <input type="file" id="emp-avatar-input" accept="image/*" onchange="handleEmpAvatarUpload(event)" style="display:none;">
+                <button type="button" class="btn btn-small" onclick="clearEmpAvatar()" id="btn-clear-avatar" style="display:none;margin-top:6px;"><i class="fa-solid fa-xmark"></i> 移除</button>
+            </div>
+            <div class="form-group">
+                <label>姓名 *</label>
+                <input type="text" id="emp-name" placeholder="请输入姓名">
+            </div>
+            <div class="form-group">
+                <label>手机号 *</label>
+                <input type="tel" id="emp-phone" placeholder="请输入手机号">
+            </div>
+            <div class="form-group">
+                <label>部门 *</label>
+                <input type="text" id="emp-department" placeholder="请输入部门">
+            </div>
+            <div class="form-group">
+                <label>职位</label>
+                <input type="text" id="emp-position" placeholder="请输入职位">
+            </div>
+            <div class="form-group">
+                <label>抽奖状态</label>
+                <select id="emp-status">
+                    <option value="参与">参与</option>
+                    <option value="不参与">不参与</option>
+                </select>
+            </div>
+            <input type="hidden" id="emp-edit-index" value="-1">
+            <button class="btn btn-primary" onclick="saveEmployee()"><i class="fa-solid fa-check"></i> 确认保存</button>
+        </div>
+    </div>
+
+    <!-- 弹窗：添加/编辑奖品 -->
+    <div id="add-prize-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="prize-modal-title"><i class="fa-solid fa-gift"></i> 添加奖品</h3>
+                <span class="close-btn" onclick="closeModal('add-prize-modal')">×</span>
+            </div>
+            <div class="form-group">
+                <label>奖品名称 *</label>
+                <input type="text" id="prize-name" placeholder="请输入奖品名称">
+            </div>
+            <div class="form-group">
+                <label>奖品图片</label>
+                <input type="file" id="prize-image-file" accept="image/*" onchange="handleImageUpload(event)">
+                <div id="prize-image-preview" class="image-preview"></div>
+                <input type="hidden" id="prize-image-data" value="">
+            </div>
+            <div class="form-group">
+                <label>所属抽奖轮次</label>
+                <select id="prize-round">
+                    <option value="">请选择轮次（选填）</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>奖品价值</label>
+                <input type="text" id="prize-value" placeholder="请输入奖品价值（选填）">
+            </div>
+            <input type="hidden" id="prize-edit-index" value="-1">
+            <button class="btn btn-primary" onclick="savePrize()"><i class="fa-solid fa-check"></i> 确认保存</button>
+        </div>
+    </div>
+
+    <!-- 弹窗：添加/编辑轮次 -->
+    <div id="add-round-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="round-modal-title"><i class="fa-solid fa-list-check"></i> 添加抽奖轮次</h3>
+                <span class="close-btn" onclick="closeModal('add-round-modal')">×</span>
+            </div>
+            <div class="form-group">
+                <label>轮次名称 *</label>
+                <input type="text" id="round-name" placeholder="例如：特等奖抽奖">
+            </div>
+            <div class="form-group">
+                <label>轮次顺序</label>
+                <input type="number" id="round-order" placeholder="数字越小越先抽取" min="1" value="1">
+            </div>
+            <div class="form-group">
+                <label>抽取人数 *</label>
+                <input type="number" id="round-draw-count" placeholder="该轮次抽取几人" min="1" max="30" value="1">
+            </div>
+            <div class="form-group">
+                <label>抽奖奖品</label>
+                <div id="round-prizes-select"></div>
+                <p style="color: #718096; font-size: 12px; margin-top: 5px;">可在奖品管理中关联，或保存后在此页面关联</p>
+            </div>
+            <input type="hidden" id="round-edit-index" value="-1">
+            <button class="btn btn-primary" onclick="saveRound()"><i class="fa-solid fa-check"></i> 确认保存</button>
+        </div>
+    </div>
+
+    <!-- 自定义弹窗：提示/确认 -->
+    <div id="toast-modal" class="modal">
+        <div class="modal-content" style="max-width:420px; text-align:center;">
+            <div class="modal-header" style="justify-content:center; border-bottom:none; padding-bottom:0;">
+                <h3 id="toast-title"><i class="fa-solid fa-circle-check"></i> 提示</h3>
+            </div>
+            <div style="padding:24px 20px 16px; font-size:15px; color:#303133;" id="toast-message"></div>
+            <div style="padding:0 20px 20px;">
+                <button class="btn btn-primary" onclick="closeToast()" style="min-width:100px;">确 定</button>
+            </div>
+        </div>
+    </div>
+    <div id="confirm-modal" class="modal">
+        <div class="modal-content" style="max-width:420px; text-align:center;">
+            <div class="modal-header" style="justify-content:center; border-bottom:none; padding-bottom:0;">
+                <h3 id="confirm-title"><i class="fa-solid fa-circle-question"></i> 确认</h3>
+            </div>
+            <div style="padding:24px 20px 16px; font-size:15px; color:#303133;" id="confirm-message"></div>
+            <div style="padding:0 20px 20px; display:flex; gap:12px; justify-content:center;">
+                <button class="btn" onclick="closeConfirm(false)" style="min-width:100px;">取 消</button>
+                <button class="btn btn-primary" onclick="closeConfirm(true)" style="min-width:100px;">确 定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 脚本加载 -->
+    <script src="js/storage.js"></script>
+    <script src="js/employee.js"></script>
+    <script src="js/prize.js"></script>
+    <script src="js/round.js"></script>
+    <script src="js/lottery.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
