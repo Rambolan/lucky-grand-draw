@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>数据诊断工具</title>
+    <style>
+        body { font-family: monospace; padding: 20px; background: #1a1a2e; color: #eee; }
+        .section { background: #16213e; padding: 15px; margin: 10px 0; border-radius: 8px; }
+        .key { color: #4ecca3; }
+        .val { color: #f0a500; }
+        .err { color: #e74c3c; }
+        .ok { color: #2ecc71; }
+        pre { background: #0f3460; padding: 10px; border-radius: 4px; overflow-x: auto; }
+        button { padding: 8px 16px; margin: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>🔍 localStorage 数据诊断</h1>
+    <button onclick="diagnose()">🔄 刷新诊断</button>
+    <button onclick="clearAll()" style="background:#e74c3c;color:#fff;border:none;border-radius:4px;">🗑️ 清空所有数据</button>
+    <div id="output"></div>
+
+    <script>
+    function diagnose() {
+        const out = document.getElementById('output');
+        let html = '';
+        
+        const keys = [
+            'lucky-draw-employees',
+            'lucky-draw-prizes',
+            'lucky-draw-rounds',
+            'lucky-draw-winners',
+            'lucky-draw-current-round',
+            'lucky-draw-current-page'
+        ];
+        
+        keys.forEach(key => {
+            html += `<div class="section">`;
+            html += `<h3><span class="key">${key}</span></h3>`;
+            try {
+                const raw = localStorage.getItem(key);
+                if (raw === null) {
+                    html += `<p class="err">❌ 不存在（null）</p>`;
+                } else {
+                    const parsed = JSON.parse(raw);
+                    html += `<p class="ok">✅ 存在，长度: ${raw.length} 字符</p>`;
+                    if (Array.isArray(parsed)) {
+                        html += `<p>数组长度: ${parsed.length}</p>`;
+                        if (parsed.length > 0) {
+                            html += `<pre>${JSON.stringify(parsed, null, 2).substring(0, 500)}${JSON.stringify(parsed).length > 500 ? '...' : ''}</pre>`;
+                        }
+                    } else {
+                        html += `<pre>${raw}</pre>`;
+                    }
+                }
+            } catch(e) {
+                html += `<p class="err">❌ 解析错误: ${e.message}</p>`;
+                html += `<pre>${localStorage.getItem(key)}</pre>`;
+            }
+            html += `</div>`;
+        });
+        
+        out.innerHTML = html;
+    }
+    
+    function clearAll() {
+        if (confirm('确定清空所有 localStorage 数据？')) {
+            keys = [
+                'lucky-draw-employees',
+                'lucky-draw-prizes', 
+                'lucky-draw-rounds',
+                'lucky-draw-winners',
+                'lucky-draw-current-round',
+                'lucky-draw-current-page'
+            ];
+            keys.forEach(k => localStorage.removeItem(k));
+            alert('已清空！');
+            diagnose();
+        }
+    }
+    
+    diagnose();
+    </script>
+</body>
+</html>

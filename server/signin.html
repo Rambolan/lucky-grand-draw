@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>年会抽奖签到</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #c41e3a 0%, #8b0000 100%);
+            min-height:100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 400px;
+            padding: 32px 24px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+        }
+        .card-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .card-header .icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #c41e3a, #ff6b81);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+        .card-header .icon i { font-size: 28px; color: #fff; }
+        .card-header h2 { font-size: 20px; color: #303133; font-weight: 600; }
+        .card-header p { font-size: 13px; color: #909399; margin-top: 4px; }
+
+
+        .form-group { margin-bottom: 18px; }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #606266;
+            margin-bottom: 6px;
+        }
+        .form-group label .req { color: #f56c6c; margin-left: 2px; }
+        .form-group input[type="text"],
+        .form-group input[type="tel"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 8px;
+            font-size: 15px;
+            color: #303133;
+            background: #f5f7fa;
+            transition: border-color 0.2s;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        .form-group input:focus { border-color: #c41e3a; background: #fff; }
+
+        .avatar-upload {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+        .avatar-preview {
+            width: 80px; height: 80px;
+            border-radius: 50%;
+            border: 2px dashed #dcdfe6;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden; cursor: pointer;
+            background: #f5f7fa;
+            transition: border-color 0.2s;
+        }
+        .avatar-preview:hover { border-color: #c41e3a; }
+        .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+        .avatar-preview i { font-size: 24px; color: #c0c4cc; }
+        .avatar-hint { font-size: 12px; color: #909399; }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #c41e3a, #d63356);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            letter-spacing: 2px;
+            transition: opacity 0.2s;
+        }
+        .btn-submit:hover { opacity: 0.9; }
+        .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .toast {
+            position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            background: rgba(0,0,0,0.78);
+            color: #fff;
+            padding: 16px 32px;
+            border-radius: 10px;
+            font-size: 15px;
+            opacity: 0;
+            transition: all 0.3s;
+            pointer-events: none;
+            z-index: 100;
+            text-align: center;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    </style>
+</head>
+<body>
+    <div class="card" id="signin-card">
+        <div class="card-header">
+            <div class="icon"><i class="fa-solid fa-gift"></i></div>
+            <h2>年会抽奖签到</h2>
+            <p>填写信息参与抽奖</p>
+        </div>
+
+
+
+        <form id="signin-form">
+            <!-- 头像上传 -->
+            <div class="avatar-upload">
+                <div class="avatar-preview" id="avatar-preview" onclick="document.getElementById('avatar-input').click()">
+                    <i class="fa-solid fa-camera"></i>
+                </div>
+                <span class="avatar-hint">点击上传头像（选填）</span>
+                <input type="file" id="avatar-input" accept="image/*" style="display:none;">
+            </div>
+
+            <div class="form-group">
+                <label>姓名 <span class="req">*</span></label>
+                <input type="text" id="si-name" placeholder="请输入姓名" required>
+            </div>
+            <div class="form-group">
+                <label>手机号 <span class="req">*</span></label>
+                <input type="tel" id="si-phone" placeholder="请输入手机号" required>
+            </div>
+            <div class="form-group">
+                <label>部门</label>
+                <input type="text" id="si-department" placeholder="请输入部门（选填）">
+            </div>
+            <div class="form-group">
+                <label>职位</label>
+                <input type="text" id="si-position" placeholder="请输入职位（选填）">
+            </div>
+
+            <button type="submit" class="btn-submit" id="btn-submit">提 交 签 到</button>
+        </form>
+    </div>
+
+    <!-- 已签到提示（默认隐藏） -->
+    <div class="card" id="signedin-card" style="display:none; text-align:center; padding:40px 24px;">
+        <div style="font-size:64px; color:#67c23a; margin-bottom:20px;"><i class="fa-solid fa-circle-check"></i></div>
+        <div style="font-size:20px; font-weight:600; color:#303133; margin-bottom:12px;">您已签到</div>
+        <div style="font-size:14px; color:#909399;">无需再次签到，请等待抽奖开始</div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        let avatarBase64 = '';
+
+        // 页面加载时检查是否已签到
+        (function() {
+            const signedInPhone = localStorage.getItem('signedInPhone');
+            if (signedInPhone) {
+                const card = document.getElementById('signin-card');
+                const signedInCard = document.getElementById('signedin-card');
+                if (card) card.style.display = 'none';
+                if (signedInCard) signedInCard.style.display = '';
+            }
+        })();
+
+        // 头像选择
+        document.getElementById('avatar-input').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) {
+                showToast('图片不能超过 2MB');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    let w = img.width, h = img.height;
+                    const max = 200;
+                    if (w > h) { if (w > max) { h = Math.round(h * max / w); w = max; } }
+                    else { if (h > max) { w = Math.round(w * max / h); h = max; } }
+                    canvas.width = w; canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    avatarBase64 = canvas.toDataURL('image/jpeg', 0.8);
+
+                    const preview = document.getElementById('avatar-preview');
+                    preview.innerHTML = '<img src="' + avatarBase64 + '">';
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // 提交
+        document.getElementById('signin-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('si-name').value.trim();
+            const phone = document.getElementById('si-phone').value.trim();
+            const department = document.getElementById('si-department').value.trim();
+            const position = document.getElementById('si-position').value.trim();
+
+            if (!name || !phone) {
+                showToast('请填写必填项（姓名、手机号）');
+                return;
+            }
+            if (!/^1[3-9]\d{9}$/.test(phone)) {
+                showToast('请输入正确的手机号格式');
+                return;
+            }
+
+            const btn = document.getElementById('btn-submit');
+            btn.disabled = true;
+            btn.textContent = '提交中...';
+
+            const formData = new FormData();
+            formData.append('name', name);
+            formData.append('phone', phone);
+            formData.append('department', department);
+            formData.append('position', position);
+
+            if (avatarBase64) {
+                const blob = await (await fetch(avatarBase64)).blob();
+                formData.append('avatar', blob, 'avatar.jpg');
+            }
+
+            try {
+                const resp = await fetch('/api/signin', { method: 'POST', body: formData });
+                const result = await resp.json();
+                if (result.success) {
+                    showToast('签到成功！感谢参与抽奖 🎉', true);
+                    // 保存手机号到 localStorage，防止重复签到
+                    const phone = document.getElementById('si-phone').value.trim();
+                    if (phone) localStorage.setItem('signedInPhone', phone);
+                    // 切换显示已签到卡片
+                    document.getElementById('signin-card').style.display = 'none';
+                    const signedInCard = document.getElementById('signedin-card');
+                    if (signedInCard) signedInCard.style.display = '';
+                    document.getElementById('signin-form').reset();
+                    document.getElementById('avatar-preview').innerHTML = '<i class="fa-solid fa-camera"></i>';
+                    avatarBase64 = '';
+                } else {
+                    if (result.duplicate) {
+                        const phone = document.getElementById('si-phone').value.trim();
+                        if (phone) localStorage.setItem('signedInPhone', phone);
+                        document.getElementById('signin-card').style.display = 'none';
+                        const signedInCard = document.getElementById('signedin-card');
+                        if (signedInCard) signedInCard.style.display = '';
+                        showToast('您已签到，无需再次签到');
+                    } else {
+                        showToast(result.message || '提交失败，请重试');
+                    }
+                }
+            } catch (err) {
+                showToast('网络错误，请确认与签到端在同一网络');
+            }
+
+            btn.disabled = false;
+            btn.textContent = '提 交 签 到';
+        });
+
+        function showToast(msg, success) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.style.background = success ? 'rgba(103,194,58,0.9)' : 'rgba(0,0,0,0.78)';
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+    </script>
+</body>
+</html>

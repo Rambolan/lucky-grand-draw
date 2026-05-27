@@ -1,0 +1,25 @@
+# 依赖
+node_modules/
+server/node_modules/
+
+# 数据文件（签到数据、配置等，按需决定是否提交）
+server/pending.json
+server/signin-status.json
+server/wifi-config.json
+server/signed-in-phones.json
+server/server.log
+
+# WorkBuddy 工作区
+.workbuddy/
+
+# macOS
+.DS_Store
+*.DS_Store
+
+# 日志
+*.log
+
+# 临时文件
+*.tmp
+*.swp
+*.swo
